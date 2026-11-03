@@ -1,5 +1,6 @@
 'use client'
 import { useEffect, useRef, useState } from 'react'
+import { textos } from './textos'
 
 // Quem abre o link tem de perceber ao primeiro segundo o que está a ver e de
 // quem veio. A faixa do rodapé (PLANO.md §8.3) fica onde está, mas vinha depois
@@ -8,7 +9,8 @@ import { useEffect, useRef, useState } from 'react'
 // "Ver como cliente" esconde esta barra para o dono ver a experiência limpa que
 // os clientes dele teriam. A faixa do rodapé continua lá, portanto a demo nunca
 // fica sem marcador, nem com a barra escondida.
-export default function BarraDemo({ nome, contacto, cta }) {
+export default function BarraDemo({ nome, contacto, cta, idioma }) {
+  const T = textos(idioma).demo
   const [visivel, setVisivel] = useState(true)
   const barra = useRef(null)
 
@@ -36,7 +38,7 @@ export default function BarraDemo({ nome, contacto, cta }) {
                    text-[10px] uppercase tracking-[0.18em] text-white/70 backdrop-blur
                    hover:text-white"
       >
-        demonstração
+        {T.demonstracao}
       </button>
     )
   }
@@ -46,7 +48,7 @@ export default function BarraDemo({ nome, contacto, cta }) {
          className="barra-demo fixed inset-x-0 top-0 z-[80] flex flex-wrap items-center
                     justify-center gap-x-4 gap-y-1 bg-deep px-4 py-2 text-center">
       <p className="font-mono text-[10px] uppercase leading-relaxed tracking-[0.18em] text-white/70">
-        Demonstração preparada para <span className="text-white">{nome}</span>
+        {T.preparada} <span className="text-white">{nome}</span>
         {contacto ? <span className="text-white/40"> · {contacto}</span> : null}
       </p>
 
@@ -57,7 +59,7 @@ export default function BarraDemo({ nome, contacto, cta }) {
             className="rounded-full bg-primary px-3 py-1 font-mono text-[10px] uppercase
                        tracking-[0.16em] text-white hover:opacity-90"
           >
-            Quero colocar online
+            {T.colocarOnline}
           </a>
         ) : null}
         <button
@@ -66,7 +68,7 @@ export default function BarraDemo({ nome, contacto, cta }) {
           className="font-mono text-[10px] uppercase tracking-[0.16em] text-white/50 underline
                      hover:text-white/80"
         >
-          ver como cliente
+          {T.verComoCliente}
         </button>
       </span>
     </div>

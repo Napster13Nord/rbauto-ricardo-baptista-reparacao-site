@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import { PALETAS } from '../../lib/paletas'
 import { TIPOGRAFIAS, variaveisDaTipografia } from '../../lib/tipografias'
 import { canais } from '../../lib/cores'
+import { textos } from './textos'
 
 // A barra onde a lead experimenta cores e letra na demo dela.
 //
@@ -55,7 +56,8 @@ function carregarLetra(t) {
   else raiz.removeAttribute('data-titulo')
 }
 
-export default function SeletorEstilo({ demoId, corInicial }) {
+export default function SeletorEstilo({ demoId, corInicial, idioma, pais }) {
+  const T = textos(idioma, pais).seletor
   const [aberto, setAberto] = useState(false)
   const [cor, setCor] = useState(null)
   const [letra, setLetra] = useState('original')
@@ -116,7 +118,7 @@ export default function SeletorEstilo({ demoId, corInicial }) {
         <div className="w-[17rem] rounded-2xl bg-deep/95 p-4 text-white shadow-2xl backdrop-blur
                         sm:w-80">
           <p className="mb-3 font-mono text-[10px] uppercase tracking-[0.18em] text-white/50">
-            Cores
+            {T.cores}
           </p>
           <div className="mb-5 grid grid-cols-3 gap-2">
             {PALETAS.map((p) => (
@@ -125,7 +127,7 @@ export default function SeletorEstilo({ demoId, corInicial }) {
                 type="button"
                 onClick={() => escolherCor(p)}
                 aria-pressed={corAtiva === p.id}
-                title={p.nome}
+                title={T.paletas[p.id] ?? p.nome}
                 className={`flex flex-col items-center gap-1.5 rounded-xl border p-2 transition
                            ${corAtiva === p.id
                              ? 'border-white/70 bg-white/10'
@@ -138,14 +140,14 @@ export default function SeletorEstilo({ demoId, corInicial }) {
                 </span>
                 <span className="font-mono text-[8px] uppercase leading-tight tracking-[0.1em]
                                  text-white/60">
-                  {p.nome}
+                  {T.paletas[p.id] ?? p.nome}
                 </span>
               </button>
             ))}
           </div>
 
           <p className="mb-3 font-mono text-[10px] uppercase tracking-[0.18em] text-white/50">
-            Letra
+            {T.letra}
           </p>
           <div className="grid grid-cols-2 gap-2">
             {TIPOGRAFIAS.map((t) => (
@@ -164,26 +166,26 @@ export default function SeletorEstilo({ demoId, corInicial }) {
                     — partido em duas letras ou numa só — e não só a família. */}
                 <span className="block text-[15px] leading-tight"
                       style={{ fontFamily: `${t.display}, system-ui, sans-serif`, fontWeight: 700 }}>
-                  Feito{' '}
+                  {T.amostraA}{' '}
                   <span style={t.estilo === 'dividido'
                     ? { fontFamily: `${t.serif}, Georgia, serif`, fontStyle: 'italic', fontWeight: 500 }
                     : { fontWeight: 500 }}>
-                    bem
+                    {T.amostraB}
                   </span>
                 </span>
                 <span className="mt-0.5 block font-mono text-[8px] uppercase tracking-[0.1em]
                                  text-white/60">
-                  {t.nome}
+                  {T.letras[t.id]?.nome ?? t.nome}
                 </span>
                 <span className="block text-[9px] leading-tight text-white/35">
-                  {t.resumo}
+                  {T.letras[t.id]?.resumo ?? t.resumo}
                 </span>
               </button>
             ))}
           </div>
 
           <p className="mt-4 text-[11px] leading-snug text-white/40">
-            Experimente à vontade. Recarregar a página traz tudo ao início.
+            {T.experimente}
           </p>
         </div>
       ) : null}
@@ -200,7 +202,7 @@ export default function SeletorEstilo({ demoId, corInicial }) {
           <span className="h-3 w-3 rounded-full bg-primary" />
           <span className="-ml-1 h-3 w-3 rounded-full bg-accent" />
         </span>
-        {aberto ? 'fechar' : 'mudar o estilo'}
+        {aberto ? T.fechar : T.mudar}
       </button>
     </div>
   )

@@ -1,6 +1,6 @@
 # RBAUTO (Ricardo Baptista) Reparação e Manutenção Automóvel
 
-> Oficina auto na Batalha. Diagnóstico eletrónico, mecânica geral, eletricidade automóvel e ar condicionado — com orçamento antes de mexer.
+> Oficina auto em Porto de Mós. Diagnóstico eletrónico, mecânica geral, eletricidade automóvel e ar condicionado — com orçamento antes de mexer.
 
 ## Páginas
 
@@ -21,4 +21,4 @@
 
 - Telefone: +351910419935
 - Email: rbauto96@gmail.com
-- Zona: Batalha
+- Zona: Porto de Mós

@@ -13,15 +13,17 @@ const virgula = (n) => String(n ?? '').replace('.', ',');
 
 export function imagemDaDemo(demo) {
   const ehCliente = demo?.modo === 'cliente';
+  // Na língua da lead (PLANO-EUA.md §A4). Sem demo é português, como sempre.
+  const en = demo?.lead.idioma === 'en';
   const nome = demo?.lead.nome_negocio ?? 'Demonstração';
   const cru = demo?.lead.oficio ?? '';
-  const oficio = cru ? cru[0].toLocaleUpperCase('pt-PT') + cru.slice(1) : '';
+  const oficio = cru ? cru[0].toLocaleUpperCase(en ? 'en-US' : 'pt-PT') + cru.slice(1) : '';
   const concelho = demo?.lead.concelho ?? '';
   const nota = demo?.lead.nota;
   const cor = demo?.tema.colors?.primary ?? '#2563eb';
   const etiqueta = ehCliente
-    ? [oficio, concelho].filter(Boolean).join(' · ') || 'Serviços'
-    : 'Proposta de demonstração';
+    ? [oficio, concelho].filter(Boolean).join(' · ') || (en ? 'Services' : 'Serviços')
+    : en ? 'Demo proposal' : 'Proposta de demonstração';
 
   return new ImageResponse(
     (
@@ -52,8 +54,8 @@ export function imagemDaDemo(demo) {
               {/* Losango desenhado, não a estrela — a fonte do next/og não a tem
                   e saía uma caixa vazia. */}
               <div style={{ width: 18, height: 18, backgroundColor: cor, transform: 'rotate(45deg)' }} />
-              <span style={{ color: 'white' }}>{virgula(nota)}</span>
-              <span>· {demo.lead.reviews} avaliações no Google</span>
+              <span style={{ color: 'white' }}>{en ? Number(nota).toFixed(1) : virgula(nota)}</span>
+              <span>· {demo.lead.reviews}{en ? ' Google reviews' : ' avaliações no Google'}</span>
             </div>
           ) : null}
         </div>

@@ -301,7 +301,21 @@
       }
     ],
     "logo": "/logos/rbauto-ricardo-baptista-reparacao-41405716.webp",
-    "logoEscuro": "/logos/rbauto-ricardo-baptista-reparacao-escuro-b152f1d9.webp"
+    "logoEscuro": "/logos/rbauto-ricardo-baptista-reparacao-escuro-b152f1d9.webp",
+    "parceiro": {
+      "eyebrow": "Representante oficial",
+      "titleA": "Óleos e aditivos",
+      "titleB": "Liqui Moly.",
+      "text": "Somos representantes da Liqui Moly, a marca alemã de óleos e aditivos. Diga-nos a marca, o modelo e o ano do carro: indicamos o óleo certo pela especificação do fabricante, e pode levá-lo daqui.",
+      "bullets": [
+        "Óleos de motor e de caixa",
+        "Aditivos para gasolina, diesel e óleo",
+        "Fabricado na Alemanha"
+      ],
+      "cta": "Perguntar pelo óleo certo",
+      "img": "/fotos/rbauto-ricardo-baptista-reparacao/liqui-moly-produtos.webp",
+      "alt": "Óleos de motor e aditivos Liqui Moly"
+    }
   },
   "lead": {
     "nicho": "12-oficina-auto",

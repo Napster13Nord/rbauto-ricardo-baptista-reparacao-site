@@ -1,4 +1,5 @@
 import Site from './Site';
+import VersaoB from './VersaoB';
 import BarraDemo from './BarraDemo';
 import FaixaDemo from './FaixaDemo';
 import Registar from './Registar';
@@ -21,9 +22,14 @@ const CTA = process.env.NEXT_PUBLIC_CTA_URL ?? '';
 
 // `servico` só vem preenchido num site ejetado, onde o formulário tem de bater
 // no endpoint partilhado noutro domínio. No motor fica em branco = mesma origem.
-export default function PaginaDemo({ demo, basePath, servico }) {
+//
+// `variante="b"` troca só a página inicial pela versão B (PLANO-DEMO-B.md), numa
+// proposta e num site vendido. Barra, faixa, seletor e registo ficam iguais à
+// volta das duas.
+export default function PaginaDemo({ demo, basePath, servico, variante = 'a' }) {
   const { tema, lead, enrich, demoId, local, cliente, modo, zonas } = demo;
   const ehCliente = modo === 'cliente';
+  const Pagina = variante === 'b' ? VersaoB : Site;
   const raiz = cliente?.dominio?.replace(/\/$/, '');
 
   // Dados estruturados: o que dá ao Google nome, telefone, área servida e
@@ -46,20 +52,28 @@ export default function PaginaDemo({ demo, basePath, servico }) {
            0 quando a barra está escondida. Só existe nas demos. */
         header[class~="top-4"]{top:calc(1rem + var(--barra-demo, 0px))}`}</style>
 
+      {/* A língua da página é a da lead (PLANO-EUA.md §A4). O layout diz
+          pt-PT a todas; uma demo em inglês corrige-o logo no HTML, antes de o
+          browser decidir se oferece uma tradução do português. "en-US",
+          "en-CA"…: o país da lead. */}
+      {lead.idioma === 'en' ? (
+        <script dangerouslySetInnerHTML={{ __html: `document.documentElement.lang="en-${String(lead.pais ?? 'us').toUpperCase()}"` }} />
+      ) : null}
+
       {ld.map((d, i) => (
         <script key={i} type="application/ld+json"
                 dangerouslySetInnerHTML={{ __html: JSON.stringify(d) }} />
       ))}
 
-      {ehCliente ? null : <BarraDemo nome={lead.nome_negocio} contacto={CONTACTO} cta={CTA} />}
+      {ehCliente ? null : <BarraDemo nome={lead.nome_negocio} contacto={CONTACTO} cta={CTA} idioma={lead.idioma} />}
       {/* As zonas só existem num site vendido, e é o rodapé que lhes dá a
           única porta de entrada a partir da página inicial. */}
-      <Site tema={tema} lead={lead} enrich={enrich} cliente={cliente} local={local}
-            servico={servico} basePath={basePath} zonas={zonas} />
-      {ehCliente ? null : <FaixaDemo />}
+      <Pagina tema={tema} lead={lead} enrich={enrich} cliente={cliente} local={local}
+              servico={servico} basePath={basePath} zonas={zonas} />
+      {ehCliente ? null : <FaixaDemo idioma={lead.idioma} />}
       {/* Só em propostas. O site vendido não tem seletor nenhum: as cores e a
           letra dele foram decididas na venda e ficam no tema. */}
-      {ehCliente ? null : <SeletorEstilo demoId={demoId} />}
+      {ehCliente ? null : <SeletorEstilo demoId={demoId} idioma={lead.idioma} pais={lead.pais} />}
       {/* Numa proposta mede-se se a lead abriu o link. Num site vendido mede-se
           para o relatório do cliente — quantas pessoas viram e quantas
           carregaram para ligar — e só quando `rastrear` está ligado. */}

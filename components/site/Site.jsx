@@ -1257,6 +1257,76 @@ function ServicesGrid() {
 }
 
 /* ----------------------------------------------------------------
+   6a. Representante: a marca que o negócio representa
+---------------------------------------------------------------- */
+function Representante() {
+  const { PARCEIRO, basePath } = useSite()
+  const ref = useRef(null)
+
+  useAnimacao((gsap) => {
+    gsap.from('.rep-entra', {
+      scrollTrigger: { trigger: ref.current, start: 'top 80%', once: true },
+      y: 30,
+      opacity: 0,
+      duration: 0.8,
+      stagger: 0.1,
+      ease: 'power3.out',
+    })
+  }, ref)
+
+  // Só quando o cliente o diz numa ronda de alterações. O tema do nicho nunca
+  // traz marca nenhuma: uma marca inventada era uma parceria que não existe.
+  if (!PARCEIRO) return null
+
+  return (
+    <section id="representante" ref={ref} className="relative overflow-hidden bg-surface py-24 sm:py-32">
+      <div className="max-w-7xl mx-auto px-6 sm:px-10 lg:px-16 grid lg:grid-cols-12 gap-12 lg:gap-16 items-center">
+        <div className="lg:col-span-5">
+          <p className="rep-entra font-mono text-[11px] uppercase tracking-[0.25em] text-primary-dark mb-4">
+            {PARCEIRO.eyebrow}
+          </p>
+          <h2 className="rep-entra font-display text-4xl sm:text-5xl font-bold tracking-tighter text-balance">
+            {PARCEIRO.titleA}{' '}
+            <span className="font-serif italic font-medium text-primary">{PARCEIRO.titleB}</span>
+          </h2>
+          <p className="rep-entra mt-6 text-muted text-base sm:text-lg leading-relaxed">{PARCEIRO.text}</p>
+          {PARCEIRO.bullets?.length ? (
+            <ul className="rep-entra mt-8 space-y-3">
+              {PARCEIRO.bullets.map((b) => (
+                <li key={b} className="flex items-center gap-3 text-sm sm:text-base">
+                  <CheckCircle2 className="h-4 w-4 text-primary shrink-0" />
+                  {b}
+                </li>
+              ))}
+            </ul>
+          ) : null}
+          <a
+            href={`${basePath}/#contactos`}
+            className="rep-entra magnetic-btn mt-10 inline-flex items-center gap-2 bg-primary text-white px-6 py-3 rounded-full font-semibold shadow-lg shadow-primary/30"
+          >
+            {PARCEIRO.cta} <ArrowUpRight className="h-4 w-4" />
+          </a>
+        </div>
+
+        {/* A fotografia oficial vem em fundo branco: a secção também é branca,
+            para as embalagens assentarem na página em vez de numa caixa. */}
+        <figure className="rep-entra lg:col-span-7">
+          <img
+            src={PARCEIRO.img}
+            srcSet={conjunto(PARCEIRO.img, [640, 960, 1280])}
+            sizes="(min-width: 1024px) 55vw, 100vw"
+            alt={PARCEIRO.alt}
+            loading="lazy"
+            decoding="async"
+            className="w-full h-auto"
+          />
+        </figure>
+      </div>
+    </section>
+  )
+}
+
+/* ----------------------------------------------------------------
    6b. Galeria
 ---------------------------------------------------------------- */
 function Galeria() {
@@ -1333,7 +1403,10 @@ function TrustSignals() {
 
   return (
     <section ref={ref} className="bg-background py-24 sm:py-28">
-      <div className="max-w-5xl mx-auto px-6 sm:px-10 grid lg:grid-cols-3 gap-6">
+      {/* Mesmo problema dos pilares, mesma solução: sem a prova do Google sobram
+          dois cartões, e numa grelha fixa de três ficavam encostados à esquerda
+          com um buraco à direita. A grelha estreita-se e o `mx-auto` centra-a. */}
+      <div className={`max-w-5xl mx-auto px-6 sm:px-10 grid ${LARGURA[TRUST.length] ?? LARGURA[3]} gap-6`}>
         {TRUST.map((b, i) => {
           const Wrapper = b.href ? 'a' : 'div'
           return (
@@ -1456,6 +1529,14 @@ function ReviewsTicker() {
         <p className="text-muted leading-relaxed">{COPY.reviews.sub}</p>
       </div>
 
+      {/* Com poucas o ticker repetia as mesmas três vezes: ficam paradas. */}
+      {REVIEWS.length < 4 ? (
+        <div className="flex flex-wrap justify-center gap-4 px-6">
+          {REVIEWS.map((rev, i) => (
+            <ReviewCard key={`${rev.author}-${i}`} review={rev} onOpen={() => setOpen(i)} />
+          ))}
+        </div>
+      ) : (
       <div className="ticker-group w-full flex flex-col gap-4 mask-linear-fade">
         {rows.map((row, r) => (
           <div
@@ -1475,6 +1556,7 @@ function ReviewsTicker() {
           </div>
         ))}
       </div>
+      )}
 
       <div className="text-center mt-12 px-6">
         <a
@@ -2075,6 +2157,7 @@ function ArvoreDoSite() {
         <Pillars />
         <Protocol />
         <ServicesGrid />
+        <Representante />
         <Galeria />
         <TrustSignals />
         <ReviewsTicker />

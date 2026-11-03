@@ -5,6 +5,8 @@
 import { createContext, useContext, useMemo } from 'react'
 import { icone } from './icones'
 import { mostrarProvaGoogle } from '../../lib/tema'
+import { telefone } from '../../lib/telefone'
+import { textos } from './textos'
 
 const Ctx = createContext(null)
 
@@ -48,16 +50,34 @@ const nomeCurto = (nome) => {
 }
 
 export function construirBrand(tema, lead, enrich, local = null, cliente = null) {
-  const telemovel = lead.tipo_telefone === 'telemovel'
+  // A língua e o país da lead (PLANO-EUA.md). Sem eles é Portugal, como sempre.
+  const en = lead.idioma === 'en'
+  const pais = lead.pais ?? 'pt'
+  const tel = telefone(lead.telefone, pais)
+  // Onde o número diz se é telemóvel (Austrália), vale o número.
+  const telemovel = tel.movel ?? lead.tipo_telefone === 'telemovel'
+  // A mensagem que lá se usa (PLANO-UK-AU-CA.md, pedido do André): WhatsApp em
+  // Portugal e no Reino Unido; SMS nos EUA, no Canadá e na Austrália.
+  const porSms = pais === 'us' || pais === 'ca' || pais === 'au'
   // "davidsolutions.pt", sem esquema nem www. Vazio numa proposta, que não tem domínio.
   const dominio = String(cliente?.dominio ?? '').replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '')
-  const prova = mostrarProvaGoogle(lead.nota, lead.reviews)
+  // O mesmo `tema.provaGoogle` que dispensa o corte nos pilares e nos sinais de
+  // confiança. Tem de valer aqui também: o corte é espelhado de propósito, para
+  // a página não mostrar a nota no herói e escondê-la mais abaixo.
+  const prova = tema.provaGoogle === true || mostrarProvaGoogle(lead.nota, lead.reviews)
   // Morada real ou nada. Só ~25% das leads a têm; sem rua não se inventa uma.
+  // "Rua X 12, 1000-000 Lisboa" em Portugal; "123 Main St, Franklin, TN 37064"
+  // nos EUA e no Canadá, onde o `lib/mapear.js` já guarda o estado junto da cidade;
+  // "12 George St, Parramatta NSW 2150" na Austrália. Fora de Portugal o código
+  // postal vai sempre no fim.
   const morada = local?.morada
-    ? [local.morada, [local.codigoPostal, local.localidade].filter(Boolean).join(' ')]
+    ? [local.morada, (pais === 'pt' ? [local.codigoPostal, local.localidade] : [local.localidade, local.codigoPostal])
+        .filter(Boolean).join(' ')]
         .filter(Boolean).join(', ')
     : null
   return {
+    // O país da lead: as páginas legais em inglês dizem a lei de cada um.
+    pais,
     morada,
     // Logótipo do próprio negócio, quando ele o dá. Sem ele o site usa o ícone
     // do nicho — nunca se inventa uma marca.
@@ -79,18 +99,22 @@ export function construirBrand(tema, lead, enrich, local = null, cliente = null)
     // primeiras palavras do Maps davam "CHAVES DAVID" a quem é "DAVID SOLUTIONS".
     short: tema.nomeCurto ?? nomeCurto(lead.nome_negocio),
     tagline: tema.copy?.tagline ?? '',
-    phoneDisplay: lead.telefone,
-    phoneTel: String(lead.telefone || '').replace(/\s+/g, ''),
+    phoneDisplay: tel.visivel,
+    phoneTel: tel.ligar,
     phoneKind: lead.tipo_telefone,
     // Obrigatório em Portugal ao publicar um número de contacto: o consumidor
     // tem de saber o que a chamada lhe custa antes de marcar (DL 59/2021).
     // Só quando se sabe a rede. Umas poucas leads têm `tipo_telefone` 'outro' e
     // aí não se afirma um custo que não se conhece.
-    phoneNote: telemovel ? 'Chamada para a rede móvel nacional'
+    // A lei é portuguesa: um número dos EUA não leva nota nenhuma.
+    phoneNote: pais !== 'pt' ? null
+             : telemovel ? 'Chamada para a rede móvel nacional'
              : lead.tipo_telefone === 'fixo' ? 'Chamada para a rede fixa nacional'
              : null,
     // telemóvel -> WhatsApp; fixo -> chamada (o botão flutuante decide por isto)
-    whatsapp: telemovel ? String(lead.telefone || '').replace(/[^0-9]/g, '') : null,
+    whatsapp: telemovel && !porSms ? (pais === 'pt' ? String(lead.telefone || '') : tel.ligar).replace(/[^0-9]/g, '') : null,
+    // telemóvel onde se usa SMS -> "Text us", ao lado de "Call"
+    sms: telemovel && porSms ? tel.ligar : null,
     // Nos projetos Vite esta frase é escrita à mão por nicho; aqui uma app serve
     // centenas de leads, por isso constrói-se com o nome real do negócio. Sem
     // isto o link do WhatsApp saía com "?text=undefined".
@@ -99,7 +123,9 @@ export function construirBrand(tema, lead, enrich, local = null, cliente = null)
     // comprido ("vim pelo site da CHAVES DAVID SOLUTIONS"), e o artigo nem
     // sempre batia certo.
     dominio,
-    whatsappMsg: dominio
+    whatsappMsg: en
+      ? `Hi, I found your website${dominio ? ` ${dominio}` : ''} and would like some information.`
+      : dominio
       ? `Olá, vim pelo site ${dominio} e queria pedir informações.`
       : `Olá, vim pelo site da ${lead.nome_negocio} e queria pedir informações.`,
     city: lead.concelho ?? '',
@@ -108,13 +134,22 @@ export function construirBrand(tema, lead, enrich, local = null, cliente = null)
     // do limiar fica a zero e as duas desaparecem — o mesmo corte que o
     // `temaComDadosDaLead` faz aos pilares, para a página não dizer uma coisa
     // num sítio e outra no outro.
-    rating: prova ? virgula(lead.nota) : '',
+    // Ponto decimal em inglês: "4.8".
+    rating: prova ? (en ? Number(lead.nota).toFixed(1) : virgula(lead.nota)) : '',
     ratingValue: prova ? Number(lead.nota) : 0,
     reviews: lead.reviews ?? 0,
     maps: lead.maps_url,
     // Reais ou ausentes — nunca inventados.
     email: enrich?.email ?? null,
     hours: horarioEmTexto(enrich?.horario),
+    // O horário por dia, como está guardado ({seg:'08:00 – 20:00', …}). A versão
+    // B lê daqui o estado "aberto agora" e a tabela da semana, e escreve-os na
+    // língua da lead; o texto acima é o de A, que é só português.
+    horario: enrich?.horario ?? null,
+    // O fuso do "aberto agora". Em Portugal é o de Lisboa, seja onde for que se
+    // abra a página. Nos EUA há quatro e a lead não diz em qual está: vale o de
+    // quem abre, que é o dono ou um cliente da mesma terra.
+    fuso: (lead.pais ?? 'pt') === 'pt' ? 'Europe/Lisbon' : undefined,
   }
 }
 
@@ -143,9 +178,10 @@ export function SiteProvider({ tema, lead, enrich, cliente = null, local = null,
       FEATURES: tema.features,
       SHUFFLER: tema.shuffler,
       SCHEDULER: tema.scheduler,
+      // Os temas em inglês não trazem a assinatura: só A a mostra.
       SIGNATURE: {
         ...tema.signature,
-        header: { ...tema.signature.header, Icon: icone(tema.signature.header?.icon) },
+        header: { ...tema.signature?.header, Icon: icone(tema.signature?.header?.icon) },
       },
       PILLARS: tema.pillars,
       STEPS: tema.steps,
@@ -154,10 +190,13 @@ export function SiteProvider({ tema, lead, enrich, cliente = null, local = null,
       // Fotografias do próprio negócio, quando a lead as dá numa ronda de
       // alterações. Vazio no tema do nicho: a galeria desaparece com elas.
       GALERIA: Array.isArray(tema.galeria) ? tema.galeria : [],
-      // Menos de 4 avaliações reais -> secção em estado vazio, nunca preenchida
-      // com ficção (PLANO.md §8.1).
+      // A marca que o negócio representa (Liqui Moly, Bosch…), dita pelo próprio
+      // cliente. Sem fotografia não há secção.
+      PARCEIRO: tema.parceiro?.img ? tema.parceiro : null,
+      // Todas as avaliações reais, mesmo uma só. Nunca preenchidas com ficção
+      // (PLANO.md §8.1). As estrelas é que têm limiar: `mostrarProvaGoogle`.
       // `semAvaliacoes` = a lead pediu para as tirar numa ronda de alterações.
-      REVIEWS: !tema.semAvaliacoes && reviews.length >= 4 ? reviews : [],
+      REVIEWS: tema.semAvaliacoes ? [] : reviews,
       // Só do próprio negócio. O tema nunca traz FAQ: um genérico do nicho não
       // responde a nada e não podia ser marcado como FAQPage.
       FAQ: (cliente?.faq ?? []).filter((f) => f?.pergunta && f?.resposta),
@@ -165,6 +204,8 @@ export function SiteProvider({ tema, lead, enrich, cliente = null, local = null,
       // e o rodapé desaparece com elas em vez de mostrar um título sem lista.
       ZONAS: Array.isArray(zonas) ? zonas : [],
       SERVICO: servico,
+      // Os textos fixos do template, na língua da lead (PLANO-EUA.md §A2).
+      STRINGS: textos(lead.idioma, lead.pais),
       LogoIcon: icone(tema.logoIcon),
     }
   }, [tema, lead, enrich, cliente, local, servico, basePath, zonas])
