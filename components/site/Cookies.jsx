@@ -46,8 +46,7 @@ export default function Cookies({ pixel }) {
     <div role="dialog" aria-label="Cookies"
          className="fixed inset-x-3 bottom-3 z-[100] mx-auto max-w-xl rounded-2xl border border-black/10 bg-white p-5 text-sm text-ink shadow-2xl">
       <p>
-        Usamos cookies da Meta para medir as visitas vindas dos nossos anúncios. Só os ativamos
-        se aceitar.{' '}
+        Este site usa cookies para melhorar a sua experiência. Pode aceitar ou recusar.{' '}
         <a href="/privacidade" className="underline">Saber mais</a>
       </p>
       <div className="mt-4 flex gap-3">
