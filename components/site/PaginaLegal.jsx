@@ -23,7 +23,7 @@ const PAGINAS_EN = {
 const paginaDe = (demo, qual) => (demo?.lead.idioma === 'en' ? PAGINAS_EN : PAGINAS)[qual];
 
 export default function PaginaLegal({ demo, qual, basePath }) {
-  const { tema, lead, enrich, cliente, local, modo, zonas } = demo;
+  const { tema, lead, enrich, cliente, local, modo, zonas, servico } = demo;
   const { Componente } = paginaDe(demo, qual);
 
   return (
@@ -35,10 +35,10 @@ export default function PaginaLegal({ demo, qual, basePath }) {
         <script dangerouslySetInnerHTML={{ __html: `document.documentElement.lang="en-${String(lead.pais ?? 'us').toUpperCase()}"` }} />
       ) : null}
       <SiteProvider tema={tema} lead={lead} enrich={enrich} cliente={cliente} local={local}
-                    basePath={basePath} zonas={zonas}>
+                    basePath={basePath} zonas={zonas} servico={servico}>
         <Componente />
       </SiteProvider>
-      {modo === 'cliente' ? null : <FaixaDemo idioma={lead.idioma} />}
+      {modo === 'cliente' || tema.semMarcasDemo ? null : <FaixaDemo idioma={lead.idioma} />}
     </>
   );
 }

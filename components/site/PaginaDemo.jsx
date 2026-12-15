@@ -29,6 +29,11 @@ const CTA = process.env.NEXT_PUBLIC_CTA_URL ?? '';
 export default function PaginaDemo({ demo, basePath, servico, variante = 'a' }) {
   const { tema, lead, enrich, demoId, local, cliente, modo, zonas } = demo;
   const ehCliente = modo === 'cliente';
+  // `tema.semMarcasDemo`: a lead que já está a fechar vê o site limpo, sem
+  // barra, faixa nem seletor. Continua a ser uma demo: noindex, o formulário
+  // vem para nós e a abertura conta. O modo cliente partia o formulário (não
+  // há email do cliente antes da venda) e abria a página ao Google.
+  const semMarcas = ehCliente || Boolean(tema.semMarcasDemo);
   const Pagina = variante === 'b' ? VersaoB : Site;
   const raiz = cliente?.dominio?.replace(/\/$/, '');
 
@@ -65,15 +70,15 @@ export default function PaginaDemo({ demo, basePath, servico, variante = 'a' }) 
                 dangerouslySetInnerHTML={{ __html: JSON.stringify(d) }} />
       ))}
 
-      {ehCliente ? null : <BarraDemo nome={lead.nome_negocio} contacto={CONTACTO} cta={CTA} idioma={lead.idioma} />}
+      {semMarcas ? null : <BarraDemo nome={lead.nome_negocio} contacto={CONTACTO} cta={CTA} idioma={lead.idioma} />}
       {/* As zonas só existem num site vendido, e é o rodapé que lhes dá a
           única porta de entrada a partir da página inicial. */}
       <Pagina tema={tema} lead={lead} enrich={enrich} cliente={cliente} local={local}
               servico={servico} basePath={basePath} zonas={zonas} />
-      {ehCliente ? null : <FaixaDemo idioma={lead.idioma} />}
+      {semMarcas ? null : <FaixaDemo idioma={lead.idioma} />}
       {/* Só em propostas. O site vendido não tem seletor nenhum: as cores e a
           letra dele foram decididas na venda e ficam no tema. */}
-      {ehCliente ? null : <SeletorEstilo demoId={demoId} idioma={lead.idioma} pais={lead.pais} />}
+      {semMarcas ? null : <SeletorEstilo demoId={demoId} idioma={lead.idioma} pais={lead.pais} />}
       {/* Numa proposta mede-se se a lead abriu o link. Num site vendido mede-se
           para o relatório do cliente — quantas pessoas viram e quantas
           carregaram para ligar — e só quando `rastrear` está ligado. */}

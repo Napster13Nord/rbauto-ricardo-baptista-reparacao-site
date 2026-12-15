@@ -510,7 +510,8 @@
   "servico": {
     "api": "https://sites-ia.vercel.app",
     "site": "/12-oficina-auto/rbauto-ricardo-baptista-reparacao",
-    "rastrear": true
+    "rastrear": true,
+    "metaPixel": "1162546789787105"
   },
   "zonas": [],
   "fotosPropostas": []

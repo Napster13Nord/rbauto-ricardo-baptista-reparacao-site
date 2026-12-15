@@ -57,10 +57,23 @@ export default function PoliticaPrivacidade() {
 
       <section>
         <h2>6. Cookies</h2>
-        <p>
-          Este site não utiliza cookies de publicidade nem de rastreio de terceiros. São utilizados
-          apenas os recursos técnicos necessários ao funcionamento das páginas.
-        </p>
+        {/* O pixel da Meta põe cookies de publicidade. Só corre depois de a
+            pessoa aceitar no aviso, e esta página tem de o dizer. */}
+        {SERVICO.metaPixel ? (
+          <p>
+            Com a sua autorização, dada no aviso de cookies, usamos o pixel da Meta (Facebook e
+            Instagram) para medir as visitas vindas dos nossos anúncios e mostrar-lhe anúncios
+            relevantes. A Meta Platforms Ireland Ltd. trata esses dados segundo a sua própria
+            política de privacidade. Se recusar, o pixel não é carregado. Guardamos no seu
+            equipamento apenas a sua escolha, para não voltarmos a perguntar; para a mudar, basta
+            limpar os dados deste site no navegador.
+          </p>
+        ) : (
+          <p>
+            Este site não utiliza cookies de publicidade nem de rastreio de terceiros. São utilizados
+            apenas os recursos técnicos necessários ao funcionamento das páginas.
+          </p>
+        )}
       </section>
 
       {/* Ligar a medição sem o dizer aqui tornava esta página falsa. Só aparece
@@ -70,9 +83,9 @@ export default function PoliticaPrivacidade() {
           <h2>7. Medição de visitas</h2>
           <p>
             Registamos as páginas abertas e os cliques nos botões de telefone e de WhatsApp, para
-            percebermos se o site está a ser útil. <strong>Não são guardados cookies nem qualquer
-            outra informação no seu equipamento</strong>, e não usamos serviços de análise de
-            terceiros.
+            percebermos se o site está a ser útil. <strong>Esta medição não guarda cookies nem
+            qualquer outra informação no seu equipamento</strong>
+            {SERVICO.metaPixel ? '.' : ', e não usamos serviços de análise de terceiros.'}
           </p>
           <p>
             De cada visita guardamos apenas a página, a data, o nome do site de onde veio, o

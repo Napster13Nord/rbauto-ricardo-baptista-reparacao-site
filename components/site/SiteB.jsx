@@ -18,6 +18,7 @@ import {
   ChevronRight,
   Loader2,
   AlertTriangle,
+  Play,
 } from 'lucide-react'
 import { useSite, SiteProvider } from './SiteContext'
 
@@ -406,11 +407,15 @@ function BotaoPrincipal({ href, onClick, externo = false, icone, children, class
 ---------------------------------------------------------------- */
 // O logótipo do negócio quando existe; senão o ícone do nicho num círculo.
 // Nunca se inventa uma marca.
-function Marca({ escuro = false, altura = 'h-10 sm:h-11' }) {
+// A marca não pode ir para o valor por defeito de `altura`: o port põe a
+// leitura dela dentro do corpo, e o parâmetro lia-a antes de existir (500 em
+// todas as demos B, 2026-11-20).
+function Marca({ escuro = false, altura }) {
   const { BRAND, LogoIcon } = useSite()
   const logo = escuro ? (BRAND.logoEscuro || BRAND.logo) : BRAND.logo
   if (logo) {
-    return <img src={logo} alt={BRAND.name} className={`${altura} w-auto max-w-[11rem] object-contain`} />
+    const h = altura ?? (BRAND.logoAlto ? 'h-14 sm:h-16' : 'h-10 sm:h-11')
+    return <img src={logo} alt={BRAND.name} className={`${h} w-auto max-w-[11rem] object-contain`} />
   }
   return (
     <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-full ${escuro ? 'bg-white/10 text-primary-light' : 'bg-ink text-primary-light'}`}>
@@ -473,15 +478,16 @@ function Cabecalho() {
   return (
     <>
       <header
-        className={`fixed top-4 left-1/2 z-50 w-[calc(100%-1.5rem)] -translate-x-1/2 rounded-full transition-[max-width,padding,background-color,box-shadow] duration-500 ease-[cubic-bezier(.2,.7,.2,1)] ${
+        className={`fixed top-4 left-1/2 z-50 w-[calc(100%-1.5rem)] -translate-x-1/2 ${BRAND.logoAlto ? 'rounded-3xl' : 'rounded-full'} transition-[max-width,padding,background-color,box-shadow] duration-500 ease-[cubic-bezier(.2,.7,.2,1)] ${
           desceu
-            ? 'max-w-4xl bg-white/95 py-1.5 pl-3 pr-1.5 shadow-[0_12px_40px_-16px_rgba(15,20,25,.35)] ring-1 ring-black/5 backdrop-blur'
+            ? `max-w-4xl bg-white/95 ${BRAND.logoAlto ? 'py-2 pl-4' : 'py-1.5 pl-3'} pr-1.5 shadow-[0_12px_40px_-16px_rgba(15,20,25,.35)] ring-1 ring-black/5 backdrop-blur`
             : 'max-w-7xl bg-transparent py-2.5 pl-3 pr-2 sm:pl-5'
         }`}
       >
         <nav aria-label={N.principal} className="flex items-center justify-between gap-4">
           <a href="#inicio" className="flex min-w-0 items-center gap-2.5">
-            <Marca />
+            {/* Um logo alto encolhe na barra branca, senão encosta às bordas. */}
+            <Marca altura={BRAND.logoAlto && desceu ? 'h-12 sm:h-14' : undefined} />
             <span className={`truncate font-display text-[17px] font-bold tracking-tight text-ink ${BRAND.logo ? 'sr-only' : ''}`}>
               {BRAND.short}
             </span>
@@ -1443,6 +1449,16 @@ function Galeria() {
                 decoding="async"
                 className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-[cubic-bezier(.2,.7,.2,1)] group-hover:scale-[1.06]"
               />
+              {/* Um vídeo é a imagem `img` (o poster) com um play por cima. Só
+                  descarrega quando se abre: cinco vídeos a tocar sozinhos
+                  pesavam mais do que a página toda. */}
+              {f.video ? (
+                <span className="absolute inset-0 grid place-items-center">
+                  <span className="grid h-14 w-14 place-items-center rounded-full bg-deep/60 text-white backdrop-blur-sm transition-transform duration-300 group-hover:scale-110">
+                    <Play className="ml-1 h-6 w-6 fill-current" />
+                  </span>
+                </span>
+              ) : null}
               <span className="absolute inset-x-0 bottom-0 translate-y-2 bg-gradient-to-t from-deep/80 to-transparent p-4 pt-10 text-left font-mono text-[11px] uppercase tracking-[0.14em] text-white opacity-0 transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100">
                 {f.alt}
               </span>
@@ -1472,17 +1488,34 @@ function Galeria() {
               <X className="h-5 w-5" />
             </button>
           </div>
-          <div {...tocar} className="relative flex flex-1 touch-none select-none items-center justify-center overflow-hidden px-4 sm:px-20">
-            <img
-              key={foto.img}
-              src={foto.img}
-              srcSet={conjunto(foto.img, [640, 960, 1280])}
-              sizes="100vw"
-              alt={foto.alt}
-              draggable={false}
-              className="b-surge max-h-full max-w-full rounded-2xl object-contain"
-              style={{ transform: `translateX(${arrasto}px)`, transition: arrasto ? 'none' : 'transform .3s' }}
-            />
+          {/* Num vídeo o arrasto sai: a captura do ponteiro roubava os cliques
+              aos controlos. Passa-se com as setas ou o teclado. */}
+          <div {...(foto.video ? {} : tocar)} className={`relative flex flex-1 select-none items-center justify-center overflow-hidden px-4 sm:px-20 ${foto.video ? '' : 'touch-none'}`}>
+            {foto.video ? (
+              <video
+                key={foto.video}
+                src={foto.video}
+                poster={foto.img}
+                aria-label={foto.alt}
+                controls
+                autoPlay
+                muted
+                loop
+                playsInline
+                className="b-surge max-h-full max-w-full rounded-2xl object-contain"
+              />
+            ) : (
+              <img
+                key={foto.img}
+                src={foto.img}
+                srcSet={conjunto(foto.img, [640, 960, 1280])}
+                sizes="100vw"
+                alt={foto.alt}
+                draggable={false}
+                className="b-surge max-h-full max-w-full rounded-2xl object-contain"
+                style={{ transform: `translateX(${arrasto}px)`, transition: arrasto ? 'none' : 'transform .3s' }}
+              />
+            )}
             {n > 1 ? (
               <>
                 <button type="button" onClick={() => passar(-1)} aria-label={STRINGS.galeria.anterior} className="absolute left-3 top-1/2 hidden h-12 w-12 -translate-y-1/2 place-items-center rounded-full bg-white/10 text-white hover:bg-white/20 sm:grid">

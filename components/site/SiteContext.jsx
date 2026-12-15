@@ -86,6 +86,9 @@ export function construirBrand(tema, lead, enrich, local = null, cliente = null)
     // o visitante rolar, e um logótipo escuro não se via lá. Sem ela a `Marca`
     // usa a normal nos dois sítios.
     logoEscuro: tema.logoEscuro ?? null,
+    // Um logótipo alto (símbolo por cima do nome) lia-se a 7 px na altura
+    // normal; com isto o cabeçalho dá-lhe mais altura.
+    logoAlto: Boolean(tema.logoAlto),
     website: local?.website ?? null,
     sociais: local?.sociais ?? {},
     // O campo de código postal do formulário mostrava literalmente "undefined":
